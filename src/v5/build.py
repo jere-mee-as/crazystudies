@@ -12,7 +12,7 @@ for fi,f in enumerate(P):
     for ti,t in enumerate(f['t']):
         st=[]
         for k in t['k']:
-            y=re.search(r'(1[6-9]\d\d|20\d\d)',k.get('q','')); st.append({'y':int(y.group(1)) if y else 0,'q':k.get('q',''),'f':k['f'],'m':k.get('m','')})
+            y=re.search(r'(1[6-9]\d\d|20\d\d)',k.get('q','')); _u=re.search(r'https?://\S+',k.get('c',''));st.append({'y':int(y.group(1)) if y else 0,'q':k.get('q',''),'f':k['f'],'m':k.get('m',''),'u':_u.group(0).rstrip('.,)') if _u else ''})
         st.sort(key=lambda s:s['y'])
         v=ver.get(t['t'],-1)
         kn=kind.get(ti,'')
@@ -49,6 +49,20 @@ header{border-bottom:4px solid #ffe500}#say{font-size:28px;letter-spacing:.005em
 .mx td.n{width:22%}.mx .bar{display:flex;height:12px;width:100%}.mx .bar i{display:block;height:100%}
 .mx button:hover{color:var(--acc);text-decoration:underline}
 .mx .num{font:12px var(--mono);color:var(--dim);text-align:right;width:40px}
+.hl2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;width:100%;max-width:880px;text-align:left;padding:13px 0;border-top:1px solid var(--line)}
+.hl2:hover .h{color:var(--acc)}
+.hl2 .h{display:block;font:400 25px/1.1 Anton,Impact,sans-serif;letter-spacing:.005em;max-width:30ch}
+.hl2 .w{display:block;font-size:13.5px;color:var(--dim);margin-top:4px}
+.stamp{font:700 12.5px var(--label);text-transform:uppercase;letter-spacing:.06em;padding:5px 9px 4px;border:2.5px solid var(--c);color:var(--c);transform:rotate(-3deg);white-space:nowrap}
+.units{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 10px}
+.units button{width:17px;height:17px;background:var(--c);border-radius:2px}.units button:hover{outline:2px solid var(--fg);outline-offset:1px}
+.units .gap{width:12px}
+.uk{display:flex;flex-wrap:wrap;gap:6px 20px;font:500 13.5px var(--label);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+.uk button i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.uk button b{font:500 12px var(--mono);margin-left:4px;color:var(--dim)}
+.uk button:hover{color:var(--acc)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.tl .doi{font:500 12px var(--mono);margin-left:6px}
 .lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:8px 0 0}.lg i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
 '''
 js=r'''
@@ -59,11 +73,14 @@ const span=u=>{const ys=u.s.map(s=>s.y).filter(Boolean);return ys.length?(ys[0]=
 const vt=v=>v>=0?`<span class="t vt" style="--c:${VC[v]}">${esc(V[v])}</span>`:'';
 SITE.SAY=(it,u,q)=>{const L=window.LEAD;return q?`${L} “${esc(q)}”?`:!it?L+'…':u?`${L} <b>${esc(u.t.charAt(0).toLowerCase()+u.t.slice(1))}</b>?`:it.id[0]==='v'?`${L} which studies are <b>${esc(it.n.toLowerCase())}</b>?`:it.id[0]==='k'?`${L} these studies: <b>${esc(it.n.toLowerCase())}</b>?`:`${L} a <b>${esc(it.n.toLowerCase())}</b> study found…`};
 window.LEAD=[...'did you know'].map(c=>Math.random()<.5?c.toUpperCase():c).join('');
-SITE.ROW=(u,Q)=>`<span class="p1">${hl(u.t,Q)}${cpb(u.c)}</span><span class="meta">${vt(u.v)}</span>`;
-SITE.DETAIL=(u,Q)=>`${vt(u.v)} <span class="m">${u.s.length} stud${u.s.length==1?'y':'ies'}, ${span(u)}</span>${lab('What happened')}<div class="tlw"><ol class="tl" style="--c:${VC[u.v]||'#111'}">${u.s.map(s=>`<li><span class="yr m">${s.y||''}</span><div class="c">${hl(s.q,Q)}</div><div class="fd">${hl(s.f,Q)}</div>${s.m?`<div class="vd"><b>Verdict</b>${hl(s.m,Q)}</div>`:''}</li>`).join('')}</ol></div>`;
+SITE.ROW=(u,Q)=>`<div class="rw"><span class="p1">${hl(u.t,Q)}${cpb(u.c)}</span>${vt(u.v)}</div>`;
+SITE.DETAIL=(u,Q)=>`${vt(u.v)} <span class="m">${u.s.length} stud${u.s.length==1?'y':'ies'}, ${span(u)}</span>${lab('What happened')}<div class="tlw"><ol class="tl" style="--c:${VC[u.v]||'#111'}">${u.s.map(s=>`<li><span class="yr m">${s.y||''}</span><div class="c">${hl(s.q,Q)}${s.u?`<a class="lk doi" href="${esc(s.u)}" target="_blank" rel="noopener">paper ↗</a>`:''}</div><div class="fd">${hl(s.f,Q)}</div>${s.m?`<div class="vd"><b>Verdict</b>${hl(s.m,Q)}</div>`:''}</li>`).join('')}</ol></div>`;
 SITE.HEAD=it=>{const us=BY[it.id]||[];if(it.id[0]!=='f')return '';return `<p class="lead">${V.map((v,i)=>{const n=us.filter(u=>u.v===i).length;return n?`<span class="t vt" style="--c:${VC[i]}">${n} ${esc(v)}</span>`:''}).join(' ')}</p>`};
-SITE.FEATURE=()=>{const F=SITE.tree[0].items;const rows=F.map(f=>{const us=BY[f.id]||[];return {f,us,n:us.length}});const mx=Math.max(...rows.map(r=>r.n));
- return `<h3>How each field’s claims ended</h3><table class="mx"><thead><tr><th>Field</th><th>Dead · Contested · Real data, wrong conclusion · Held up</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td class="n"><button data-id="${r.f.id}">${esc(r.f.n)}</button></td><td><span class="bar" style="width:${r.n/mx*100}%">${V.map((v,i)=>{const k=r.us.filter(u=>u.v===i).length;return k?`<i style="width:${k/r.n*100}%;background:${VC[i]}" title="${k} ${esc(v)}"></i>`:''}).join('')}</span></td><td class="num">${r.n}</td></tr>`).join('')}</tbody></table>
- <p class="lg">${V.map((v,i)=>`<button data-id="v${i}"><i style="background:${VC[i]}"></i>${esc(v)} (${(BY['v'+i]||[]).length})</button>`).join('')}</p>`};
+SITE.FEATURE=()=>{const by=V.map((v,i)=>SITE.units.filter(u=>u.v===i));
+ const pick=[];const per=[4,3,2,3];by.forEach((L,i)=>{const seen=new Set();L.forEach(u=>{if(pick.filter(p=>p.v===i).length<per[i]&&!seen.has(u.fi)){seen.add(u.fi);pick.push(u)}})});
+ const order=[0,3,1,0,2,3,1,0,3,2,1,0];const mix=[];const q=by.map((_,i)=>pick.filter(p=>p.v===i));order.forEach(i=>{if(q[i].length)mix.push(q[i].shift())});q.flat().forEach(u=>mix.push(u));
+ return `<h3>All ${SITE.units.length} claims, one square each</h3><div class="units">${by.map((L,i)=>L.map(u=>`<button style="--c:${VC[i]}" data-jump="${u.ix}" title="${esc(u.t)} · ${esc(V[i])}" aria-label="${esc(u.t)}"></button>`).join('')+'<span class="gap"></span>').join('')}</div>
+ <p class="uk">${V.map((v,i)=>`<button data-id="v${i}" style="--c:${VC[i]}"><i></i>${esc(v)}<b>${by[i].length}</b></button>`).join('')}</p>
+ <h3>Today’s headlines</h3>${mix.map(u=>`<button class="hl2" data-jump="${u.ix}"><span><span class="h">${esc(u.t)}</span><span class="w">${esc(u.s[0]?u.s[0].q:'')} · ${esc(u.fn)}</span></span><span class="stamp" style="--c:${VC[u.v]}">${esc(V[u.v])}</span></button>`).join('')}`};
 '''
 page4('crazystudies','DiD yOu KnOw…','family=Anton&family=Oswald:wght@500&family=PT+Serif:ital,wght@0,400;0,700;1,400',theme,site,js)
